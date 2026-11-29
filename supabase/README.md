@@ -22,12 +22,13 @@ This folder contains BAZARIO's PostgreSQL/Supabase migrations, a read-only insta
 - Before a public launch, add request throttling/anti-bot protection, email verification settings, and a backup/export routine.
 - No paid service, domain, account, or production deployment is created by this work.
 
-## Supabase Free plan check — 9 November 2026
+## Supabase Free plan check — 29 November 2026
 
-The official documentation currently lists two active Free projects, 500 MB database size per project, 1 GB Storage, 5 GB egress, 50,000 monthly active users, and 500,000 Edge Function invocations. Free projects can be paused after seven days of low database activity, and automatic daily backups are not included. Quotas are subject to change; exceeding Free limits can lead to service restrictions.
+As checked against the official documentation on 29 November 2026, Free includes two active projects across organizations where the account is Owner or Admin (paused projects do not count), 500 MB database size per project, 1 GB Storage, 5 GB egress, 50,000 monthly active users, and 500,000 Edge Function invocations. Free projects may pause after one week of inactivity, and automatic daily backups are not included. Quotas can change; exceeding Free limits can restrict service. Treat Free as a prototype/testing tier, not a production uptime or backup guarantee.
 
 Official references:
 - https://supabase.com/docs/guides/platform/billing-on-supabase
+- https://supabase.com/pricing
 - https://supabase.com/docs/guides/platform/free-project-pausing
 - https://supabase.com/docs/guides/platform/backups
 
