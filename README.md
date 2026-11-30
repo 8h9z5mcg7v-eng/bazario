@@ -12,7 +12,7 @@ Azərbaycan dilində onlayn mağaza yaratma platforması.
   - Təsdiqlənmiş mağazalar üçün `?shop=MAĞAZA-ÜNVANI` ictimai vitrini.
   - Satıcı sifariş siyahısı və qorunan status dəyişmə funksiyası.
   - `admin.html` vasitəsilə pending mağazaları təsdiqləmək və ya rədd etmək.
-  - İctimai mağazada məhsul üzrə sifariş formu; server tərəfdə honeypot, rəqəmlərə normallaşdırılmış telefon və eyni mağaza/nömrə üçün saatda maksimum 3 sifariş limiti.
+  - İctimai mağazada çoxməhsullu səbət; bir sifarişdə 20 fərqli məhsula qədər, hər məhsul üçün 1–99 miqdar. Yekun qiymət serverdə hesablanır; honeypot, telefon normallaşdırılması və eyni mağaza/nömrə üçün saatda maksimum 3 sifariş limiti tətbiq edilir.
 - `supabase/migrations/` qovluğunda cədvəllər, RLS, şəkil Storage-ı, sifariş statusları, admin təsdiqi və qorunan checkout üçün **beş SQL miqrasiyası** var.
 - `supabase/verify_installation.sql` miqrasiyalardan sonra quraşdırmanı oxuma rejimində yoxlayır.
 - GitHub Actions müvəqqəti PostgreSQL 16 bazasında beş miqrasiyanı tətbiq edir, quraşdırma yoxlamasını və RLS, satıcılararası təcrid, sifariş, admin təsdiqi və şəkil Storage siyasətləri üzrə smoke testləri icra edir. Bu, canlı Supabase layihəsinin sınağını əvəz etmir.
