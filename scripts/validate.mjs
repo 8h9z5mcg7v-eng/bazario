@@ -306,6 +306,37 @@ try {
     check(false, 'Admin HTML escape funksiyası sınaq üçün tapıldı');
   }
 
+  const cartHelpers = ['addCartItem', 'changeCartItemQuantity', 'buildCartPayload'].map(name => {
+    const match = productUi.match(new RegExp('function ' + name + '\\([^)]*\\)\\s*\\{[\\s\\S]*?\\n\\}'));
+    return match ? match[0] : '';
+  });
+  check(cartHelpers.every(Boolean), 'Müştəri səbətinin miqdar və checkout köməkçi funksiyaları mövcuddur');
+  if (cartHelpers.every(Boolean)) {
+    const cartResult = runInNewContext(cartHelpers.join('\\n') + `
+      const cart = [];
+      addCartItem(cart, { id: 'p1', name: 'Məhsul', price: 12.5 });
+      addCartItem(cart, { id: 'p1', name: 'Məhsul', price: 12.5 });
+      for (let i = 0; i < 120; i++) addCartItem(cart, { id: 'p1', name: 'Məhsul', price: 12.5 });
+      const capped = cart[0].quantity;
+      const payload = buildCartPayload(cart);
+      const emptied = changeCartItemQuantity(cart, 'p1', -99).length;
+      JSON.stringify({ capped, payload, emptied });
+    `);
+    const parsed = JSON.parse(cartResult);
+    check(parsed.capped === 99, 'Səbət eyni məhsulun miqdarını artırır və 99 vahid limiti tətbiq edir');
+    check(parsed.emptied === 0, 'Səbətdə miqdar sıfıra düşəndə məhsul çıxarılır');
+    check(JSON.stringify(parsed.payload) === JSON.stringify([{ product_id: 'p1', quantity: 99 }]),
+      'Checkout səbətdən yalnız məhsul ID-si və miqdarı göndərir, qiymətə etibar etmir');
+  }
+  check(productUi.includes('data-add-to-cart=') && productUi.includes('id="publicCart"')
+    && productUi.includes('function renderPublicCart()') && productUi.includes('function openCartCheckout()'),
+    'İctimai mağazada səbət paneli, məhsul əlavə etmə və checkout düyməsi mövcuddur');
+  check(productUi.includes('p_items:buildCartPayload(publicCart)')
+    && productUi.includes('publicCart=[];\\n    renderPublicCart();'),
+    'Müştəri sifarişi bir neçə məhsulu birlikdə göndərir və uğurdan sonra səbət təmizlənir');
+  check(productUi.includes('if(publicCartStoreSlug!==store.slug){publicCart=[];publicCartStoreSlug=store.slug;}'),
+    'Mağaza dəyişəndə əvvəlki mağazanın səbəti sıfırlanır');
+
   const publicFiles = ['index.html', 'admin.html', 'supabase/config.js'];
   for (const file of publicFiles) {
     const source = readFileSync(join(root, file), 'utf8');
