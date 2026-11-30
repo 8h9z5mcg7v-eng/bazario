@@ -312,7 +312,7 @@ try {
   });
   check(cartHelpers.every(Boolean), 'Müştəri səbətinin miqdar və checkout köməkçi funksiyaları mövcuddur');
   if (cartHelpers.every(Boolean)) {
-    const cartResult = runInNewContext(cartHelpers.join('\\n') + `
+    const cartResult = runInNewContext(cartHelpers.join('\n') + `
       const cart = [];
       addCartItem(cart, { id: 'p1', name: 'Məhsul', price: 12.5 });
       addCartItem(cart, { id: 'p1', name: 'Məhsul', price: 12.5 });
@@ -332,7 +332,7 @@ try {
     && productUi.includes('function renderPublicCart()') && productUi.includes('function openCartCheckout()'),
     'İctimai mağazada səbət paneli, məhsul əlavə etmə və checkout düyməsi mövcuddur');
   check(productUi.includes('p_items:buildCartPayload(publicCart)')
-    && productUi.includes('publicCart=[];\\n    renderPublicCart();'),
+    && productUi.includes('publicCart=[];\n    renderPublicCart();'),
     'Müştəri sifarişi bir neçə məhsulu birlikdə göndərir və uğurdan sonra səbət təmizlənir');
   check(productUi.includes('if(publicCartStoreSlug!==store.slug){publicCart=[];publicCartStoreSlug=store.slug;}'),
     'Mağaza dəyişəndə əvvəlki mağazanın səbəti sıfırlanır');
