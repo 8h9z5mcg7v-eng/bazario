@@ -362,6 +362,10 @@ try {
     && postgresSmoke.includes('storage.objects')
     && postgresSmoke.includes('another seller'),
     'PostgreSQL smoke tests cover checkout, tenant isolation, order workflow, admin and Storage');
+  check(postgresSmoke.includes('-- Multi-product cart checkout: two distinct products in one order.')
+    && postgresSmoke.includes('total_amount = 32.25')
+    && postgresSmoke.includes('Multi-product checkout did not save both order lines'),
+    'PostgreSQL smoke tests verify multi-product checkout totals and order-item snapshots');
   check(workflow.includes('image: postgres:16')
     && workflow.includes('tests/postgres/supabase_stub.sql')
     && workflow.includes('supabase/verify_installation.sql')
