@@ -19,7 +19,9 @@ insert into public.products (id, store_id, name, price, is_active) values
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
    'Test məhsulu bir', 12.50, true),
   ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002',
-   'Test məhsulu iki', 30.00, true);
+   'Test məhsulu iki', 30.00, true),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001',
+   'Test məhsulu üç', 7.25, true);
 
 insert into public.orders (id, store_id, buyer_name, buyer_phone, status, total_amount) values
   ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001',
@@ -191,14 +193,21 @@ begin
     null;
   end;
 
+  -- Multi-product cart checkout: two distinct products in one order.
   perform public.create_order_protected(
     'seller-one',
     'Sınaq Müştərisi',
     '+994 50 123 45 67',
-    jsonb_build_array(jsonb_build_object(
-      'product_id', '20000000-0000-4000-8000-000000000001'::uuid,
-      'quantity', 2
-    )),
+    jsonb_build_array(
+      jsonb_build_object(
+        'product_id', '20000000-0000-4000-8000-000000000001'::uuid,
+        'quantity', 2
+      ),
+      jsonb_build_object(
+        'product_id', '20000000-0000-4000-8000-000000000003'::uuid,
+        'quantity', 1
+      )
+    ),
     ''
   );
 
@@ -262,12 +271,20 @@ begin
   if not exists (
     select 1 from public.orders
     where buyer_phone = '994501234567'
-      and total_amount = 25.00
+      and total_amount = 32.25
   ) then
     raise exception 'Checkout did not normalize the phone or calculate the database price';
   end if;
   if (select count(*) from public.orders where buyer_phone = '994501112233') <> 3 then
     raise exception 'Phone-format normalization or hourly checkout limit is incorrect';
+  end if;
+  if (
+    select count(*)
+    from public.order_items oi
+    join public.orders o on o.id = oi.order_id
+    where o.buyer_phone = '994501234567'
+  ) <> 2 then
+    raise exception 'Multi-product checkout did not save both order lines';
   end if;
   if not exists (
     select 1 from public.order_items
@@ -275,8 +292,14 @@ begin
       and product_name = 'Test məhsulu bir'
       and unit_price = 12.50
       and quantity = 2
+  ) or not exists (
+    select 1 from public.order_items
+    where product_id = '20000000-0000-4000-8000-000000000003'
+      and product_name = 'Test məhsulu üç'
+      and unit_price = 7.25
+      and quantity = 1
   ) then
-    raise exception 'Checkout did not save the product price/name snapshot';
+    raise exception 'Multi-product checkout did not save correct price/name snapshots';
   end if;
 end;
 $$;
