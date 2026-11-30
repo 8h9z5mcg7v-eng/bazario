@@ -320,17 +320,21 @@ try {
       const capped = cart[0].quantity;
       const payload = buildCartPayload(cart);
       const emptied = changeCartItemQuantity(cart, 'p1', -99).length;
-      JSON.stringify({ capped, payload, emptied });
+      const distinct = [];
+      for (let i = 0; i < 21; i++) addCartItem(distinct, { id: 'd' + i, name: 'Məhsul', price: 1 });
+      JSON.stringify({ capped, payload, emptied, distinctLimit: distinct.length });
     `);
     const parsed = JSON.parse(cartResult);
     check(parsed.capped === 99, 'Səbət eyni məhsulun miqdarını artırır və 99 vahid limiti tətbiq edir');
     check(parsed.emptied === 0, 'Səbətdə miqdar sıfıra düşəndə məhsul çıxarılır');
+    check(parsed.distinctLimit === 20, 'Səbət backend limiti ilə uyğun olaraq maksimum 20 fərqli məhsul qəbul edir');
     check(JSON.stringify(parsed.payload) === JSON.stringify([{ product_id: 'p1', quantity: 99 }]),
       'Checkout səbətdən yalnız məhsul ID-si və miqdarı göndərir, qiymətə etibar etmir');
   }
   check(productUi.includes('data-add-to-cart=') && productUi.includes('id="publicCart"')
-    && productUi.includes('function renderPublicCart()') && productUi.includes('function openCartCheckout()'),
-    'İctimai mağazada səbət paneli, məhsul əlavə etmə və checkout düyməsi mövcuddur');
+    && productUi.includes('function renderPublicCart()') && productUi.includes('function openCartCheckout()')
+    && productUi.includes('publicCart.length>=20'),
+    'İctimai mağazada səbət paneli və backend ilə uyğun 20 məhsul limiti mövcuddur');
   check(productUi.includes('p_items:buildCartPayload(publicCart)')
     && productUi.includes('publicCart=[];\n    renderPublicCart();'),
     'Müştəri sifarişi bir neçə məhsulu birlikdə göndərir və uğurdan sonra səbət təmizlənir');
