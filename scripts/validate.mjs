@@ -349,6 +349,9 @@ try {
     check(false, 'Sifariş istinad kodu köməkçi funksiyası test üçün tapıldı');
   }
 
+  check(productUi.includes("const orderCode=formatOrderReference(o.id)||'—';")
+    && productUi.includes("Sifariş kodu: '+esc(orderCode)"),
+    'Satıcı sifariş siyahısında müştərinin sifariş kodunu görə bilir');
   check(productUi.includes('p_items:buildCartPayload(publicCart)')
     && productUi.includes('publicCart=[];\n    renderPublicCart();'),
     'Müştəri sifarişi bir neçə məhsulu birlikdə göndərir və uğurdan sonra səbət təmizlənir');
