@@ -335,15 +335,15 @@ try {
     && productUi.includes('function renderPublicCart()') && productUi.includes('function openCartCheckout()')
     && productUi.includes('publicCart.length>=20'),
     'İctimai mağazada səbət paneli və backend ilə uyğun 20 məhsul limiti mövcuddur');
-  const orderReferenceHelper = productUi.match(/function formatOrderReference\\(value\\)\\s*\\{[\\s\\S]*?\\n\\}/)?.[0];
+  const orderReferenceHelper = productUi.match(/function formatOrderReference\(value\)\s*\{[\s\S]*?\n\}/)?.[0];
   check(Boolean(orderReferenceHelper)
     && productUi.includes('const orderCode=formatOrderReference(result.data);')
-    && productUi.includes('Sifariş kodu: '+orderCode),
+    && productUi.includes("Sifariş kodu: '+orderCode"),
     'Müştəriyə checkout-dan sonra sifariş kodu göstərilir');
   if (orderReferenceHelper) {
-    const validOrderCode = runInNewContext(orderReferenceHelper + '\\nformatOrderReference("550e8400-e29b-41d4-a716-446655440000")');
-    const invalidOrderCode = runInNewContext(orderReferenceHelper + '\\nformatOrderReference("not-a-uuid")');
-    check(validOrderCode === '44665544', 'Sifariş UUID-si qısa, böyük hərfli istinad koduna çevrilir');
+    const validOrderCode = runInNewContext(orderReferenceHelper + '\nformatOrderReference("550e8400-e29b-41d4-a716-446655440000")');
+    const invalidOrderCode = runInNewContext(orderReferenceHelper + '\nformatOrderReference("not-a-uuid")');
+    check(validOrderCode === '55440000', 'Sifariş UUID-si qısa, böyük hərfli istinad koduna çevrilir');
     check(invalidOrderCode === '', 'Yanlış sifariş identifikatoru müştəri kodu kimi göstərilmir');
   } else {
     check(false, 'Sifariş istinad kodu köməkçi funksiyası test üçün tapıldı');
