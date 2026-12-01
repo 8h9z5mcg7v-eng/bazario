@@ -662,6 +662,11 @@ function renderPublicCart(){
   const checkoutButton=$('#checkoutCartBtn');
   if(checkoutButton)checkoutButton.onclick=openCartCheckout;
 }
+function formatOrderReference(value){
+  const id=String(value||'').trim();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))return '';
+  return id.replace(/-/g,'').slice(-8).toUpperCase();
+}
 function openCartCheckout(){
   if(!supabaseClient||!publicStoreSlug){alert('Sifariş sistemi hazır deyil.');return;}
   if(!publicCart.length){alert('Əvvəlcə səbətə məhsul əlavə et.');return;}
@@ -689,11 +694,14 @@ $('#checkoutForm').addEventListener('submit',async event=>{
       p_honeypot:$('#checkoutWebsite').value
     });
     if(result.error)throw result.error;
+    const orderCode=formatOrderReference(result.data);
     publicCart=[];
     renderPublicCart();
     closeCheckout();
     $('#checkoutForm').reset();
-    alert('Sifarişin qəbul edildi. Satıcı səninlə əlaqə saxlayacaq.');
+    alert(orderCode
+      ? 'Sifarişin qəbul edildi. Sifariş kodu: '+orderCode+'. Satıcı səninlə əlaqə saxlayacaq.'
+      : 'Sifarişin qəbul edildi. Satıcı səninlə əlaqə saxlayacaq. Sifariş kodu göstərilə bilmədi.');
   }catch(error){
     $('#checkoutNotice').textContent='Sifarişi göndərmək mümkün olmadı: '+error.message;
   }finally{button.disabled=false;}
