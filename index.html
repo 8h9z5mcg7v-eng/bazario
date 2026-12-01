@@ -374,9 +374,10 @@ function renderTab(tab){
       c.querySelectorAll('[data-delete-product]').forEach(button=>button.addEventListener('click',()=>deleteBackendProduct(button.dataset.deleteProduct)));
     }else if(tab==='orders'){
       const cards=data.orders.length?data.orders.map(o=>{
+        const orderCode=formatOrderReference(o.id)||'—';
         const items=(o.items||[]).map(i=>esc(i.product_name)+' × '+i.quantity).join(', ');
         const actions=orderNextStatuses(o.status).map(next=>'<button class="btn btn-primary" style="padding:8px 11px;margin:8px 6px 0 0" data-order-id="'+esc(o.id)+'" data-next-status="'+next+'">'+esc(orderStatusLabel(next))+'</button>').join('');
-        return '<div class="store-link" style="margin:10px 0;background:#fff;border:1px solid var(--line)"><b>'+esc(o.buyer_name)+'</b> · '+esc(o.buyer_phone)+'<div class="hint" style="margin:6px 0">'+items+'</div><div>Yekun: <b>'+Number(o.total_amount).toFixed(2)+' ₼</b> · '+esc(orderStatusLabel(o.status))+'</div><div class="hint">'+new Date(o.created_at).toLocaleString('az-AZ')+'</div>'+actions+'</div>';
+        return '<div class="store-link" style="margin:10px 0;background:#fff;border:1px solid var(--line)"><b>'+esc(o.buyer_name)+'</b> · '+esc(o.buyer_phone)+'<div class="hint">Sifariş kodu: '+esc(orderCode)+'</div><div class="hint" style="margin:6px 0">'+items+'</div><div>Yekun: <b>'+Number(o.total_amount).toFixed(2)+' ₼</b> · '+esc(orderStatusLabel(o.status))+'</div><div class="hint">'+new Date(o.created_at).toLocaleString('az-AZ')+'</div>'+actions+'</div>';
       }).join(''):'<div class="empty">Hələ sifariş yoxdur. Müştərilər təsdiqlənmiş mağaza vitrininə daxil olaraq məhsul səhifəsindən sifariş verə bilərlər.</div>';
       c.innerHTML='<h3>Müştəri sifarişləri</h3>'+cards;
       c.querySelectorAll('[data-order-id]').forEach(button=>button.addEventListener('click',()=>updateBackendOrderStatus(button.dataset.orderId,button.dataset.nextStatus)));
