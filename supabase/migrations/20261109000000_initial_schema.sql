@@ -226,35 +226,35 @@ alter table public.order_items enable row level security;
 create policy "Profiles readable by owner or admin"
 on public.profiles for select
 to authenticated
-using (id = auth.uid() or private.is_admin());
+using (id = (select auth.uid()) or (select private.is_admin()));
 
 create policy "Users update their own profile"
 on public.profiles for update
 to authenticated
-using (id = auth.uid())
-with check (id = auth.uid());
+using (id = (select auth.uid()))
+with check (id = (select auth.uid()));
 
 create policy "Approved stores are public; owners and admins can read"
 on public.stores for select
 to anon, authenticated
-using (status = 'approved' or owner_id = auth.uid() or private.is_admin());
+using (status = 'approved' or owner_id = (select auth.uid()) or (select private.is_admin()));
 
 create policy "Users create pending stores for themselves"
 on public.stores for insert
 to authenticated
-with check (owner_id = auth.uid() and status = 'pending' and approved_at is null);
+with check (owner_id = (select auth.uid()) and status = 'pending' and approved_at is null);
 
 create policy "Owners and admins update stores"
 on public.stores for update
 to authenticated
-using (owner_id = auth.uid() or private.is_admin())
-with check (owner_id = auth.uid() or private.is_admin());
+using (owner_id = (select auth.uid()) or (select private.is_admin()))
+with check (owner_id = (select auth.uid()) or (select private.is_admin()));
 
 create policy "Admins manage stores"
 on public.stores for all
 to authenticated
-using (private.is_admin())
-with check (private.is_admin());
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
 
 create policy "Public sees active products in approved stores"
 on public.products for select
@@ -269,9 +269,9 @@ using (
   )
   or exists (
     select 1 from public.stores s
-    where s.id = store_id and s.owner_id = auth.uid()
+    where s.id = store_id and s.owner_id = (select auth.uid())
   )
-  or private.is_admin()
+  or (select private.is_admin())
 );
 
 create policy "Store owners add products"
@@ -280,7 +280,7 @@ to authenticated
 with check (
   exists (
     select 1 from public.stores s
-    where s.id = store_id and s.owner_id = auth.uid()
+    where s.id = store_id and s.owner_id = (select auth.uid())
   )
 );
 
@@ -290,13 +290,13 @@ to authenticated
 using (
   exists (
     select 1 from public.stores s
-    where s.id = store_id and s.owner_id = auth.uid()
+    where s.id = store_id and s.owner_id = (select auth.uid())
   )
 )
 with check (
   exists (
     select 1 from public.stores s
-    where s.id = store_id and s.owner_id = auth.uid()
+    where s.id = store_id and s.owner_id = (select auth.uid())
   )
 );
 
@@ -306,15 +306,15 @@ to authenticated
 using (
   exists (
     select 1 from public.stores s
-    where s.id = store_id and s.owner_id = auth.uid()
+    where s.id = store_id and s.owner_id = (select auth.uid())
   )
 );
 
 create policy "Admins manage products"
 on public.products for all
 to authenticated
-using (private.is_admin())
-with check (private.is_admin());
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
 
 create policy "Store owners and admins read orders"
 on public.orders for select
@@ -322,16 +322,16 @@ to authenticated
 using (
   exists (
     select 1 from public.stores s
-    where s.id = store_id and s.owner_id = auth.uid()
+    where s.id = store_id and s.owner_id = (select auth.uid())
   )
-  or private.is_admin()
+  or (select private.is_admin())
 );
 
 create policy "Admins manage orders"
 on public.orders for all
 to authenticated
-using (private.is_admin())
-with check (private.is_admin());
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
 
 create policy "Store owners and admins read order items"
 on public.order_items for select
@@ -342,7 +342,7 @@ using (
     from public.orders o
     join public.stores s on s.id = o.store_id
     where o.id = order_id
-      and (s.owner_id = auth.uid() or private.is_admin())
+      and (s.owner_id = (select auth.uid()) or (select private.is_admin()))
   )
 );
 
