@@ -34,7 +34,7 @@ with check (
     select 1
     from public.stores s
     where s.id::text = (storage.foldername(storage.objects.name))[1]
-      and s.owner_id = auth.uid()
+      and s.owner_id = (select auth.uid())
   )
 );
 
@@ -49,7 +49,7 @@ using (
     select 1
     from public.stores s
     where s.id::text = (storage.foldername(storage.objects.name))[1]
-      and s.owner_id = auth.uid()
+      and s.owner_id = (select auth.uid())
   )
 )
 with check (
@@ -58,7 +58,7 @@ with check (
     select 1
     from public.stores s
     where s.id::text = (storage.foldername(storage.objects.name))[1]
-      and s.owner_id = auth.uid()
+      and s.owner_id = (select auth.uid())
   )
 );
 
@@ -73,7 +73,7 @@ using (
     select 1
     from public.stores s
     where s.id::text = (storage.foldername(storage.objects.name))[1]
-      and s.owner_id = auth.uid()
+      and s.owner_id = (select auth.uid())
   )
 );
 
