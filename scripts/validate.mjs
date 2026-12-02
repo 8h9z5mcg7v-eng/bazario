@@ -81,10 +81,10 @@ try {
   const rlsPolicySql = rlsPolicyStart >= 0 && rlsPolicyEnd > rlsPolicyStart
     ? initialSql.slice(rlsPolicyStart, rlsPolicyEnd)
     : '';
-  const authUidCalls = (rlsPolicySql.match(/auth\\.uid\\(\\)/g) || []).length;
-  const selectedAuthUidCalls = (rlsPolicySql.match(/\\(select auth\\.uid\\(\\)\\)/g) || []).length;
-  const adminCheckCalls = (rlsPolicySql.match(/private\\.is_admin\\(\\)/g) || []).length;
-  const selectedAdminCheckCalls = (rlsPolicySql.match(/\\(select private\\.is_admin\\(\\)\\)/g) || []).length;
+  const authUidCalls = (rlsPolicySql.match(/auth\.uid\(\)/g) || []).length;
+  const selectedAuthUidCalls = (rlsPolicySql.match(/\(select auth\.uid\(\)\)/g) || []).length;
+  const adminCheckCalls = (rlsPolicySql.match(/private\.is_admin\(\)/g) || []).length;
+  const selectedAdminCheckCalls = (rlsPolicySql.match(/\(select private\.is_admin\(\)\)/g) || []).length;
   check(rlsPolicyStart >= 0 && rlsPolicyEnd > rlsPolicyStart
     && authUidCalls === selectedAuthUidCalls
     && adminCheckCalls === selectedAdminCheckCalls,
