@@ -76,6 +76,20 @@ try {
   const adminSql = sqlFiles['20261115000000_admin_approval_api.sql'];
   const checkoutSql = sqlFiles['20261115100000_public_checkout_protection.sql'];
 
+  const rlsPolicyStart = initialSql.indexOf('create policy "Profiles readable by owner or admin"');
+  const rlsPolicyEnd = initialSql.indexOf('-- Public checkout is only possible through this function.', rlsPolicyStart);
+  const rlsPolicySql = rlsPolicyStart >= 0 && rlsPolicyEnd > rlsPolicyStart
+    ? initialSql.slice(rlsPolicyStart, rlsPolicyEnd)
+    : '';
+  const authUidCalls = (rlsPolicySql.match(/auth\\.uid\\(\\)/g) || []).length;
+  const selectedAuthUidCalls = (rlsPolicySql.match(/\\(select auth\\.uid\\(\\)\\)/g) || []).length;
+  const adminCheckCalls = (rlsPolicySql.match(/private\\.is_admin\\(\\)/g) || []).length;
+  const selectedAdminCheckCalls = (rlsPolicySql.match(/\\(select private\\.is_admin\\(\\)\\)/g) || []).length;
+  check(rlsPolicyStart >= 0 && rlsPolicyEnd > rlsPolicyStart
+    && authUidCalls === selectedAuthUidCalls
+    && adminCheckCalls === selectedAdminCheckCalls,
+    'RLS siyasətlərində auth.uid() və private.is_admin() nəticələri SELECT initPlan ilə bir sorğuya cache edilir');
+
   for (const table of ['profiles', 'admin_users', 'stores', 'products', 'orders', 'order_items']) {
     const rlsEnabled = new RegExp('alter\\s+table\\s+public\\.' + table + '\\s+enable\\s+row\\s+level\\s+security', 'i').test(initialSql);
     check(rlsEnabled, table + ': Row Level Security aktivdir');
