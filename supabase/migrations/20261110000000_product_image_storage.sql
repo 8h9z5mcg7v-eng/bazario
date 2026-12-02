@@ -33,8 +33,8 @@ with check (
   and exists (
     select 1
     from public.stores s
-    where s.id::text = (storage.foldername(name))[1]
-      and s.owner_id = auth.uid()
+    where s.id::text = (storage.foldername(storage.objects.name))[1]
+      and s.owner_id = (select auth.uid())
   )
 );
 
@@ -48,8 +48,8 @@ using (
   and exists (
     select 1
     from public.stores s
-    where s.id::text = (storage.foldername(name))[1]
-      and s.owner_id = auth.uid()
+    where s.id::text = (storage.foldername(storage.objects.name))[1]
+      and s.owner_id = (select auth.uid())
   )
 )
 with check (
@@ -57,8 +57,8 @@ with check (
   and exists (
     select 1
     from public.stores s
-    where s.id::text = (storage.foldername(name))[1]
-      and s.owner_id = auth.uid()
+    where s.id::text = (storage.foldername(storage.objects.name))[1]
+      and s.owner_id = (select auth.uid())
   )
 );
 
@@ -72,8 +72,8 @@ using (
   and exists (
     select 1
     from public.stores s
-    where s.id::text = (storage.foldername(name))[1]
-      and s.owner_id = auth.uid()
+    where s.id::text = (storage.foldername(storage.objects.name))[1]
+      and s.owner_id = (select auth.uid())
   )
 );
 
