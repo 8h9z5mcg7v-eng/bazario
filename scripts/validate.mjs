@@ -114,6 +114,11 @@ try {
   check((storageSql.match(/storage\.foldername\(storage\.objects\.name\)/gi) || []).length === 4,
     'Storage siyasətləri xarici objects.name sütununa açıq istinad edir');
 
+  const storageUidCalls = (storageSql.match(/auth\.uid\(\)/g) || []).length;
+  const selectedStorageUidCalls = (storageSql.match(/\(select auth\.uid\(\)\)/g) || []).length;
+  check(storageUidCalls === selectedStorageUidCalls,
+    'Storage RLS siyasətlərində auth.uid() nəticəsi SELECT initPlan ilə bir sorğuya cache edilir');
+
   checkSqlContract(orderSql, [
     'revoke update on public.orders from authenticated',
     'create or replace function public.seller_update_order_status',
